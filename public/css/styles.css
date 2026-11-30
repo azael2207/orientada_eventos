@@ -65,3 +65,94 @@ form h2 { font-size: 1.35rem; margin: 0; }
 #form-error { color: #a32020; margin: 0; }
 @media (max-width: 800px) { .dashboard { grid-template-columns: 1fr; } }
 @media (max-width: 450px) { .metrics { grid-template-columns: 1fr; } }
+
+/* Tema del taller y acceso */
+:root {
+  --ink: #101925;
+  --navy: #172537;
+  --accent: #ffc45a;
+  --muted: #4b5b6e;
+  --border: #dbe3ec;
+  background: #edf2f7;
+}
+.topbar { background: var(--ink); border-bottom: 1px solid #334458; }
+.brand, .account { display: flex; align-items: center; gap: 12px; }
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 2.65rem;
+  aspect-ratio: 1;
+  background: var(--accent);
+  color: var(--ink);
+  border-radius: 10px;
+  font-size: 1.16rem;
+  font-weight: 900;
+  font-style: italic;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+.account { min-width: 0; justify-content: end; }
+#session-user { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account button { white-space: nowrap; background: #233349; border-color: #50617a; color: #fff; font-size: .82rem; }
+.dashboard-page main { padding-top: 28px; }
+.intro {
+  background: linear-gradient(115deg, #121e2c, #253952);
+  color: #fff;
+  border-radius: 18px;
+  padding: clamp(20px, 4vw, 43px);
+}
+.intro h1 { margin-bottom: .55rem; }
+.intro button { padding: 12px 18px; }
+.connection { color: #d1deeb; display: inline-flex; align-items: center; gap: .45rem; }
+.connection::before { content: ''; width: .48rem; aspect-ratio: 1; border-radius: 50%; background: #7de0b0; }
+.panel, .metrics article { box-shadow: 0 6px 24px #1b304609; border-radius: 14px; }
+.metrics article { border-top: 3px solid #a8b9d0; }
+.metrics article:nth-child(2) { border-top-color: #e2a139; }
+.metrics article:nth-child(3) { border-top-color: #77a18f; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.search input { width: min(190px, 100%); }
+.badge[data-status="Recibido"] { background: #e3eaf4; color: #263f63; }
+.badge[data-status="En proceso"] { background: #fff0cd; color: #714b0a; }
+.badge[data-status="Listo"] { background: #d9f0e3; color: #195038; }
+.badge[data-status="Entregado"] { background: #ddf0f5; color: #194a59; }
+.chart-track span { background: #c17d1c; }
+.login-page { min-height: 100vh; display: grid; place-items: center; background: #101925; }
+.login-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  padding: 0;
+  margin: 24px;
+  width: min(900px, calc(100% - 48px));
+  background: #fff;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 20px 70px #03081080;
+}
+.login-brand {
+  display: grid;
+  align-content: end;
+  gap: 24px;
+  padding: clamp(26px, 6vw, 60px);
+  color: #fff;
+  background:
+    repeating-linear-gradient(128deg, transparent 0 24px, #ffffff07 24px 26px),
+    linear-gradient(148deg, #30445d, #111d2a 80%);
+}
+.login-brand .brand-mark { width: 4.4rem; font-size: 2.2rem; border-radius: 15px; }
+.login-workshop { color: #d0dceb; margin: 0 0 .35rem; }
+.login-name { font-weight: 850; font-size: clamp(2.4rem, 6vw, 4.8rem); line-height: .96; letter-spacing: -.06em; margin: 0; }
+.login-name strong { color: var(--accent); }
+.login-panel { padding: clamp(26px, 5vw, 55px); align-self: center; }
+.login-panel h1 { font-size: clamp(1.65rem, 3.4vw, 2.45rem); }
+.login-panel p { color: var(--muted); line-height: 1.45; }
+.login-panel input { padding: 11px; }
+.login-panel button { margin-top: 5px; padding: 11px; }
+.login-panel .field-error { color: #a32020; margin: 0; }
+@media (max-width: 620px) {
+  .login-layout { grid-template-columns: 1fr; width: calc(100% - 32px); margin: 16px; }
+  .login-brand { display: flex; align-items: center; gap: 16px; }
+  .login-brand .brand-mark { width: 3.4rem; font-size: 1.65rem; }
+  .topbar { padding-inline: 12px; gap: 8px; }
+  .account { gap: 6px; }
+  .account button { padding: 7px; }
+}

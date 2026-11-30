@@ -7,16 +7,19 @@
   <link rel="stylesheet" href="/css/styles.css">
   <script type="module" src="/js/app.js"></script>
 </head>
-<body>
+<body class="dashboard-page">
   <header class="topbar">
-    <a class="brand" href="/">Ruta <strong>33</strong><small>Taller automotriz</small></a>
-    <span id="connection" class="connection" role="status">Conectando…</span>
+    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">33</span><span>Ruta 33<small>Taller automotriz</small></span></a>
+    <div class="account">
+      <span id="session-user"></span>
+      <button type="button" id="logout" class="secondary">Cerrar sesión</button>
+    </div>
   </header>
   <main>
     <section class="intro">
       <div>
         <h1>Órdenes de servicio</h1>
-        <p>Registra vehículos y consulta el avance de los trabajos.</p>
+        <span id="connection" class="connection" role="status">Conectando…</span>
       </div>
       <button type="button" id="new-order">+ Nueva orden</button>
     </section>
@@ -30,12 +33,17 @@
       <section class="panel">
         <div class="panel-header">
           <h2>Registro</h2>
+          <div class="filters">
+          <label class="filter search">Buscar
+            <input id="search" type="search" placeholder="Cliente, placa o folio">
+          </label>
           <label class="filter">Estado
             <select id="filter">
               <option value="">Todos</option>
               <option>Recibido</option><option>En proceso</option><option>Listo</option><option>Entregado</option>
             </select>
           </label>
+          </div>
         </div>
         <div class="table-wrap">
           <table>

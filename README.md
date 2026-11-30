@@ -11,9 +11,10 @@ Un taller que lleva sus órdenes en hojas sueltas puede perder el historial de u
 1. Instala Node.js 24 o posterior.
 2. Extrae el ZIP y abre una terminal dentro de `Taller_Ruta_33`.
 3. Ejecuta `npm start` y abre [http://127.0.0.1:3000](http://127.0.0.1:3000).
-4. Para desarrollo con reinicio al editar archivos, usa `npm run dev`.
+4. En la primera visita, crea un usuario y una contraseña de al menos 10 caracteres desde el equipo donde corre el servidor. En las siguientes visitas, inicia sesión con esa cuenta.
+5. Para desarrollo con reinicio al editar archivos, usa `npm run dev`.
 
-SQLite está integrado en Node.js y el proyecto no usa paquetes de terceros. El servidor crea `data/workshop.sqlite` automáticamente y guarda la auditoría en `logs/audit.jsonl`. Inicia con el registro vacío. Las variables opcionales son `PORT`, `HOST`, `DB_PATH` y `LOG_DIR`. Está pensado para una demostración local, donde todos los usuarios del tablero comparten permisos de edición y eliminación.
+SQLite está integrado en Node.js y el proyecto no usa paquetes de terceros. El servidor crea `data/workshop.sqlite` automáticamente y guarda la auditoría en `logs/audit.jsonl`. Inicia con el registro vacío. Las variables opcionales son `PORT`, `HOST`, `DB_PATH` y `LOG_DIR`. El sistema está pensado para una demostración local con una sola cuenta de administrador. La cuenta se guarda en SQLite con una contraseña derivada mediante scrypt y una sal aleatoria. La sesión dura ocho horas o hasta cerrar sesión o reiniciar Node.js. El tablero y las rutas de órdenes, auditoría, reportes y SSE requieren sesión. Si se configura un proxy HTTPS que conserva el encabezado Host, se puede activar `SECURE_COOKIE=1`. Para actualizar el proyecto y conservar órdenes, detén el servidor y conserva la carpeta `data/` de la instalación anterior.
 
 ## Arquitectura
 
@@ -78,6 +79,10 @@ La tabla `orders` tiene una llave foránea a `service_types`. Las cotizaciones s
 
 | Método y ruta | Operación |
 |---|---|
+| `GET /api/session` | Consultar el estado de la sesión y de la cuenta inicial. |
+| `POST /api/setup` | Crear la primera cuenta desde el equipo local. |
+| `POST /api/login` | Iniciar sesión con la cuenta de administrador. |
+| `POST /api/logout` | Invalidar la sesión. Se envía un objeto JSON vacío. |
 | `POST /api/orders` | Registrar una orden. |
 | `GET /api/orders` | Listar órdenes. |
 | `GET /api/orders/:id` | Consultar una orden. |

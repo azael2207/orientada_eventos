@@ -14,6 +14,10 @@ let saving = false;
 
 async function api(path, options = {}) {
   const response = await fetch(path, options);
+  if (response.status === 401) {
+    location.replace('/login');
+    throw new Error('La sesión terminó.');
+  }
   if (response.status === 204) return;
   const data = await response.json();
   if (!response.ok) throw new Error(data.error || 'Ocurrió un error.');
@@ -35,7 +39,12 @@ function element(tag, text, className) {
 
 function renderOrders() {
   const selected = get('filter').value;
-  const visible = orders.filter(order => !selected || order.status === selected);
+  const query = get('search').value.trim().replace(/^#/, '').toLocaleLowerCase('es-MX');
+  const visible = orders.filter(order => {
+    const fields = [order.customer, order.plate, String(order.id)];
+    return (!selected || order.status === selected) &&
+      fields.some(field => field.toLocaleLowerCase('es-MX').includes(query));
+  });
   ordersBody.replaceChildren();
   if (!visible.length) {
     const cell = element('td', 'No hay órdenes para mostrar.');
@@ -51,7 +60,9 @@ function renderOrders() {
     const service = element('td', order.customer);
     service.append(element('small', order.serviceDescription));
     const state = element('td');
-    state.append(element('span', order.status, 'badge'));
+    const badge = element('span', order.status, 'badge');
+    badge.dataset.status = order.status;
+    state.append(badge);
     const actions = element('td');
     for (const [action, label, style] of [['edit', 'Editar', 'secondary'], ['remove', 'Eliminar', 'danger']]) {
       const button = element('button', label, style);
@@ -162,13 +173,39 @@ async function save(event) {
   }
 }
 
-function initialize() {
+async function initialize() {
+  try {
+    const { username } = await api('/api/session');
+    if (!username) {
+      location.replace('/login');
+      return;
+    }
+    get('session-user').textContent = username;
+  } catch (error) {
+    message(error.message);
+    return;
+  }
+
+  get('logout').addEventListener('click', async event => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    try {
+      await api('/api/logout', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}'
+      });
+      location.replace('/login');
+    } catch (error) {
+      message(error.message);
+      button.disabled = false;
+    }
+  });
   get('new-order').addEventListener('click', () => openEditor());
   get('cancel').addEventListener('click', () => editor.close());
   editor.addEventListener('cancel', event => {
     if (saving) event.preventDefault();
   });
   get('filter').addEventListener('change', renderOrders);
+  get('search').addEventListener('input', renderOrders);
   form.addEventListener('submit', save);
   estimate.addEventListener('focus', () => { get('estimate-hint').hidden = false; });
   estimate.addEventListener('blur', () => { get('estimate-hint').hidden = true; });
@@ -223,7 +260,15 @@ function initialize() {
     connection.textContent = 'En vivo';
     void refresh();
   });
-  stream.addEventListener('error', () => { connection.textContent = 'Reconectando…'; });
+  stream.addEventListener('error', async () => {
+    connection.textContent = 'Reconectando…';
+    try {
+      const { username } = await api('/api/session');
+      if (!username) location.replace('/login');
+    } catch {
+      // EventSource vuelve a intentar cuando se recupera la conexión.
+    }
+  });
   stream.addEventListener('order:changed', refresh);
   stream.addEventListener('order:high-estimate', event => {
     const { id, estimateCents } = JSON.parse(event.data);
@@ -237,3 +282,7 @@ function initialize() {
 }
 
 document.addEventListener('DOMContentLoaded', initialize);
+
+window.addEventListener('pageshow', event => {
+  if (event.persisted) location.reload();
+});

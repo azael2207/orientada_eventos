@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Acceso | Taller Ruta 33</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <script type="module" src="/js/login.js"></script>
+</head>
+<body class="login-page">
+  <main class="login-layout">
+    <div class="login-brand">
+      <span class="brand-mark" aria-hidden="true">33</span>
+      <div>
+        <p class="login-workshop">Taller automotriz</p>
+        <p class="login-name">Ruta <strong>33</strong></p>
+      </div>
+    </div>
+    <section class="login-panel" aria-labelledby="access-title">
+      <h1 id="access-title">Iniciar sesión</h1>
+      <p id="access-description">Accede al tablero de órdenes de servicio.</p>
+      <form id="login-form">
+        <label>Usuario<input name="username" autocomplete="username" required maxlength="32"></label>
+        <label>Contraseña<input name="password" type="password" autocomplete="current-password" required maxlength="128"></label>
+        <p id="login-error" class="field-error" role="alert" hidden></p>
+        <button type="submit" disabled>Entrar al taller</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>
