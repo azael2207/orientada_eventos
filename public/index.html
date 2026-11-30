@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Taller Ruta 33 | Órdenes de servicio</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <script type="module" src="/js/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">Ruta <strong>33</strong><small>Taller automotriz</small></a>
+    <span id="connection" class="connection" role="status">Conectando…</span>
+  </header>
+  <main>
+    <section class="intro">
+      <div>
+        <h1>Órdenes de servicio</h1>
+        <p>Registra vehículos y consulta el avance de los trabajos.</p>
+      </div>
+      <button type="button" id="new-order">+ Nueva orden</button>
+    </section>
+    <p id="notice" class="notice" role="status" hidden></p>
+    <section class="metrics" aria-label="Resumen">
+      <article><span>Órdenes registradas</span><strong id="count">0</strong></article>
+      <article><span>Trabajos sin entregar</span><strong id="pending">0</strong></article>
+      <article><span>Total cotizado</span><strong id="total">$0.00</strong></article>
+    </section>
+    <div class="dashboard">
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Registro</h2>
+          <label class="filter">Estado
+            <select id="filter">
+              <option value="">Todos</option>
+              <option>Recibido</option><option>En proceso</option><option>Listo</option><option>Entregado</option>
+            </select>
+          </label>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Orden / Placa</th><th>Cliente / Servicio</th><th>Estado</th><th>Cotización</th><th>Acciones</th></tr></thead>
+            <tbody id="orders"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="panel summary">
+        <h2>Órdenes por estado</h2>
+        <div id="chart" class="chart"></div>
+        <button class="secondary" type="button" id="report">Generar reporte</button>
+        <p id="report-result" role="status" hidden></p>
+      </section>
+    </div>
+    <section class="panel activity">
+      <h2>Actividad reciente</h2>
+      <ol id="activity"></ol>
+    </section>
+  </main>
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="order-form">
+      <h2 id="editor-title">Nueva orden</h2>
+      <label>Cliente<input name="customer" required maxlength="100" autocomplete="off"></label>
+      <label>Placa<input name="plate" required maxlength="16" autocomplete="off"></label>
+      <label>Servicio<select name="type">
+        <option value="maintenance">Mantenimiento preventivo</option>
+        <option value="repair">Diagnóstico y reparación</option>
+      </select></label>
+      <label>Trabajo solicitado<textarea name="description" required maxlength="500" rows="3"></textarea></label>
+      <div class="form-row">
+        <label>Estado<select name="status">
+          <option>Recibido</option><option>En proceso</option><option>Listo</option><option>Entregado</option>
+        </select></label>
+        <label>Cotización (MXN)<input name="estimate" type="number" min="0" max="1000000" step="0.01" required value="0" aria-describedby="estimate-hint"></label>
+      </div>
+      <small id="estimate-hint" hidden>El sistema genera una alerta a partir de $10,000 MXN.</small>
+      <p id="form-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" class="secondary" id="cancel">Cancelar</button>
+        <button type="submit">Guardar orden</button>
+      </div>
+      <small>Atajo para guardar: Ctrl+S o ⌘+S</small>
+    </form>
+  </dialog>
+</body>
+</html>
