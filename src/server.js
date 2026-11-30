@@ -8,6 +8,7 @@ import { bus } from './events/AppEventEmitter.js';
 import { registerAudit } from './events/listeners/auditListener.js';
 import { registerAlerts } from './events/listeners/alertListener.js';
 import { registerLiveUpdates } from './events/listeners/uiListener.js';
+import { AuthService } from './services/AuthService.js';
 import { OrderService } from './services/OrderService.js';
 import { generateReport } from './services/ReportService.js';
 import { HttpError } from './utils/Errors.js';
@@ -15,6 +16,8 @@ import { deserialize, serialize } from './utils/Serializer.js';
 
 const assets = new Map([
   ['/', ['index.html', 'text/html']],
+  ['/login', ['login.html', 'text/html']],
+  ['/js/login.js', ['js/login.js', 'text/javascript']],
   ['/css/styles.css', ['css/styles.css', 'text/css']],
   ['/js/app.js', ['js/app.js', 'text/javascript']]
 ]);
@@ -58,6 +61,7 @@ async function readBody(request) {
 async function start() {
   const audit = await registerAudit(bus, process.env.LOG_DIR || resolve(root, 'logs'));
   const db = await openDatabase(path);
+  const auth = new AuthService(db);
   const orders = new OrderService(db, bus);
   const live = registerLiveUpdates(bus);
   registerAlerts(bus);
@@ -66,13 +70,60 @@ async function start() {
     const url = new URL(request.url, 'http://localhost');
     const { method } = request;
     const asset = assets.get(url.pathname);
+    const session = auth.getSession(request);
+    response.setHeader('Cache-Control', 'no-store');
+    response.setHeader('X-Content-Type-Options', 'nosniff');
+    response.setHeader('Content-Security-Policy',
+      "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
+
+    if (method === 'GET' && ((url.pathname === '/' && !session) ||
+        (url.pathname === '/login' && session))) {
+      response.writeHead(303, { Location: session ? '/' : '/login' });
+      return response.end();
+    }
+
+    if (method !== 'GET' && request.headers.origin) {
+      const scheme = process.env.SECURE_COOKIE === '1' ? 'https' : 'http';
+      if (request.headers.origin !== scheme + '://' + request.headers.host) {
+        throw new HttpError(403, 'La solicitud debe originarse en el taller.');
+      }
+    }
     if (method === 'GET' && asset) {
       const [file, type] = asset;
       const content = await readFile(resolve(root, 'public', file));
       response.writeHead(200, { 'Content-Type': type + '; charset=utf-8' });
       return response.end(content);
     }
-    if (method === 'GET' && url.pathname === '/api/events') return live.connect(request, response);
+    if (method === 'GET' && url.pathname === '/api/session') {
+      return send(response, 200, { username: session?.username ?? null, needsSetup: auth.needsSetup });
+    }
+    if (method === 'POST' && ['/api/setup', '/api/login'].includes(url.pathname)) {
+      const data = await readBody(request);
+      let username;
+      if (url.pathname === '/api/setup') {
+        if (!['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(request.socket.remoteAddress)) {
+          throw new HttpError(403, 'Crea la primera cuenta desde el equipo que ejecuta el servidor.');
+        }
+        username = await auth.setup(data);
+      } else {
+        username = await auth.login(data);
+      }
+      auth.createSession(username, request, response);
+      live.disconnectInvalid();
+      return send(response, 200, { username });
+    }
+    if (url.pathname.startsWith('/api/') && !session) {
+      throw new HttpError(401, 'Inicia sesión para continuar.');
+    }
+    if (method === 'POST' && url.pathname === '/api/logout') {
+      await readBody(request);
+      auth.endSession(request, response);
+      live.disconnectInvalid();
+      return send(response, 200, { signedOut: true });
+    }
+    if (method === 'GET' && url.pathname === '/api/events') {
+      return live.connect(response, () => Boolean(auth.getSession(request)));
+    }
     if (method === 'GET' && url.pathname === '/api/activity') return send(response, 200, audit.recent());
     if (method === 'GET' && url.pathname === '/api/report') {
       return send(response, 200, await generateReport(path, bus));
