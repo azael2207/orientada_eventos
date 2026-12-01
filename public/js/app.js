@@ -47,7 +47,11 @@ function renderOrders() {
   });
   ordersBody.replaceChildren();
   if (!visible.length) {
-    const cell = element('td', 'No hay órdenes para mostrar.');
+    let emptyMessage = 'Aún no hay órdenes. Usa «+ Nueva orden» para registrar la primera.';
+    if (query || selected) {
+      emptyMessage = 'No hay órdenes que coincidan. Cambia la búsqueda o el filtro de estado.';
+    }
+    const cell = element('td', emptyMessage);
     cell.colSpan = 5;
     ordersBody.appendChild(element('tr')).append(cell);
     return;
