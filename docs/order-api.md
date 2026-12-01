@@ -32,3 +32,14 @@ console.log(await updated.json()); // 200 OK
 const removed = await fetch(url, { method: 'DELETE' });
 console.log(removed.status); // 204 No Content
 ```
+
+## Audit entries
+
+Successful inserts, updates, and deletions emit `order:changed`. To find the
+matching audit entries, open `logs/audit.jsonl` in VS Code and search for the
+record's numeric ID. Each change entry includes `at`, `event`, and a `data`
+object with the action, order ID, and status. The actions are `created`,
+`updated`, and `deleted`.
+
+The log stores order IDs and statuses. To see the current order details,
+retrieve the order from the dashboard or the order API before deleting it.
